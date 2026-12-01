@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AV-DeepFake-Net Lite · Real or Fake?</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>AV-DeepFake-Net <span>Lite</span></h1>
+      <p>Explainable audio-visual deepfake detection. Upload a short talking-face video and the model tells you whether it is real or fake, when it was manipulated, and why.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card" id="uploadCard">
+      <div id="drop" class="drop" tabindex="0">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p><b>Drag &amp; drop a video here</b> or click to choose</p>
+        <small>MP4, AVI, MOV, MKV, WEBM · up to {{ max_mb }} MB · first {{ max_s }} s are analysed</small>
+        <input id="file" type="file" accept="video/*" hidden>
+      </div>
+
+      <div id="preview" class="preview" hidden>
+        <video id="player" controls playsinline></video>
+        <div class="row">
+          <span id="fname" class="fname"></span>
+          <label class="chk"><input type="checkbox" id="explain" checked> Show explanation figure (slower)</label>
+        </div>
+        <div class="row">
+          <button id="go" class="btn primary">Analyse video</button>
+          <button id="reset" class="btn">Choose another</button>
+        </div>
+      </div>
+
+      <div id="busy" class="busy" hidden><div class="spin"></div><p id="busyMsg">Analysing… this can take from a few seconds to a minute on CPU.</p></div>
+      <div id="error" class="error" hidden></div>
+    </section>
+
+    <section id="result" hidden>
+      <div class="card verdict" id="verdict">
+        <div>
+          <div class="label">Decision</div>
+          <div class="big" id="decision">—</div>
+          <div class="sub" id="decisionSub"></div>
+        </div>
+        <div class="gauge">
+          <div class="label">Fake score</div>
+          <div class="bar"><div id="scoreFill"></div><i id="thrMark"></i></div>
+          <div class="sub"><span id="scoreTxt"></span> · decision threshold <span id="thrTxt"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>When is it manipulated?</h2>
+        <p class="hint">Per-frame probability of manipulation. Red areas are the predicted forged segments; click the chart to jump to that moment in the video.</p>
+        <canvas id="tl" height="150"></canvas>
+        <div id="segs" class="segs"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>Which modality?</h2>
+          <div class="mod"><span>Video</span><div class="bar sm"><div id="vFill"></div></div><b id="vTxt"></b></div>
+          <div class="mod"><span>Audio</span><div class="bar sm"><div id="aFill"></div></div><b id="aTxt"></b></div>
+          <p class="hint" id="modTxt"></p>
+        </div>
+        <div class="card">
+          <h2>How much did the model trust each stream?</h2>
+          <div class="mod"><span>Video</span><div class="bar sm"><div id="wvFill" class="blue"></div></div><b id="wvTxt"></b></div>
+          <div class="mod"><span>Audio</span><div class="bar sm"><div id="waFill" class="blue"></div></div><b id="waTxt"></b></div>
+          <p class="hint">Fusion weight = attention × reliability (entropy-based). A noisy stream gets a lower reliability.</p>
+        </div>
+      </div>
+
+      <div class="card" id="expCard" hidden>
+        <h2>Why did the model decide this?</h2>
+        <p class="hint">Most suspicious 1.9-second window: where the model looked in the face (3D Grad-CAM), which audio frequencies it used (spectral Grad-CAM), and the temporal maps.</p>
+        <img id="expImg" alt="Explanation figure">
+      </div>
+
+      <div id="notes" class="notes"></div>
+    </section>
+
+    <section class="card disclaimer">
+      <h2>Please note</h2>
+      <ul>
+        <li>The model was trained and tested on the <b>LAV-DF</b> dataset (talking-face videos with the face near the centre). Videos of other kinds (screen recordings, several people, faces far from the centre, heavy compression) may give unreliable results; its generalisation to other datasets has not been tested.</li>
+        <li>The output is a <b>score, not proof</b>. Do not use it alone for legal, journalistic or disciplinary decisions.</li>
+        <li>Uploaded videos are processed in memory/temporary storage on this machine and deleted straight after the analysis. Running on <b>{{ device }}</b>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap foot">AV-DeepFake-Net Lite · 1.01 M parameters · decision threshold {{ '%.3f' % thr }}</footer>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
