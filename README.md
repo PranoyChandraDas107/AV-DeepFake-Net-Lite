@@ -5,54 +5,112 @@
 ### Requirements
 
 - Python 3.10 or newer
-- An NVIDIA GPU with CUDA
+- Git
+- An NVIDIA GPU with CUDA (needed for training and evaluation; the web app also runs on CPU)
 - FFmpeg
 
 ### Steps
 
-1. Open a terminal in the repository folder:
+**1. Download the repository**
 
 ```bash
+git clone https://github.com/PranoyChandraDas107/AV-DeepFake-Net-Lite.git
 cd AV-DeepFake-Net-Lite
 ```
 
-2. Create and activate a virtual environment (optional):
+Alternatively, click **Code → Download ZIP** on GitHub, extract it, and open the extracted folder in VS Code (File → Open Folder).
 
-```bash
+**2. Create and activate a virtual environment**
+
+Windows (PowerShell):
+
+```powershell
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+venv\Scripts\Activate.ps1
 ```
 
-3. Install PyTorch with CUDA support. Choose the command for your CUDA version at https://pytorch.org/get-started/locally/, for example:
+If PowerShell blocks the script, run this once and try again:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+Linux / macOS:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+**3. Install PyTorch with CUDA support**
+
+Choose the command for your CUDA version at https://pytorch.org/get-started/locally/, for example:
 
 ```bash
 pip install torch --index-url https://download.pytorch.org/whl/cu121
 ```
 
-4. Install the remaining packages:
+**4. Install the remaining packages**
 
 ```bash
 pip install -r requirements.txt
 ```
 
-5. Install FFmpeg:
+**5. Install FFmpeg**
 
-```bash
-sudo apt install ffmpeg         # Ubuntu / Debian
-# Windows: download FFmpeg from https://ffmpeg.org and add it to PATH
+Windows:
+
+```powershell
+winget install Gyan.FFmpeg
 ```
 
-6. Set your HuggingFace access token (needed to download the LAV-DF dataset):
+Ubuntu / Debian:
 
 ```bash
-export HF_TOKEN=your_token      # Windows: set HF_TOKEN=your_token
+sudo apt install ffmpeg
 ```
 
-The trained weights are already included in `checkpoints/best.pt`.
+macOS:
 
-### Installation on Kaggle
+```bash
+brew install ffmpeg
+```
 
-1. Import `notebooks/0_ONE_CLICK_overnight.ipynb` into a new Kaggle notebook.
-2. In the notebook settings, choose Accelerator = GPU T4 x2 and Internet = On.
-3. Under Add-ons → Secrets, add your HuggingFace token as `HF_TOKEN` and enable it.
-4. Click Save Version → Save & Run All (Commit).
+Close and reopen the terminal, then check the installation:
+
+```bash
+ffmpeg -version
+```
+
+**6. Set your HuggingFace access token**
+
+The token is needed only to download the LAV-DF dataset for training or evaluation. Create one at https://huggingface.co/settings/tokens.
+
+Windows (PowerShell):
+
+```powershell
+$env:HF_TOKEN = "your_token"
+```
+
+Linux / macOS:
+
+```bash
+export HF_TOKEN=your_token
+```
+
+**7. Check the installation**
+
+The trained weights are included in `checkpoints/best.pt`. This command loads the model and prints its parameter count:
+
+```bash
+python -c "import sys, torch; sys.path.insert(0, 'src'); from config import ModelCfg, DataCfg; from model import AVDeepFakeNetLite; m = AVDeepFakeNetLite(ModelCfg(), DataCfg()); m.load_state_dict(torch.load('checkpoints/best.pt', map_location='cpu')); print('OK, parameters:', sum(p.numel() for p in m.parameters()))"
+```
+
+Expected output: `OK, parameters: 1005069`
+
+### Run the web app
+
+Upload a video and get a REAL / FAKE decision, the forged time segments and an explanation.
+
+```bash
+python webapp/app.py
