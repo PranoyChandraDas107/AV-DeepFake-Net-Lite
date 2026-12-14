@@ -1,3 +1,14 @@
+
+---
+title: AV Deepfake Detector
+emoji: 🎥
+colorFrom: blue
+colorTo: purple
+sdk: gradio
+python_version: "3.12"
+app_file: app.py
+---
+
 # AV-DeepFake-Net Lite
 
 ## Installation
