@@ -1,9 +1,10 @@
-torch
-numpy
-opencv-python
+
+torch==2.8.0
+numpy<2
+opencv-python-headless
 scikit-learn
 matplotlib
-requests
-psutil
-flask
-gunicorn
+Pillow
+gradio>=5.0,<6.0
+spaces
+
